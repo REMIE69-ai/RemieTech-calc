@@ -1,0 +1,15 @@
+GitHub upload:
+- Upload the CONTENTS of this folder to the repository root.
+- Ensure index.html is at repository root.
+
+Vercel:
+- Import the GitHub repository as a new project.
+- Framework preset: Other.
+- Build command: blank.
+- Output directory: .
+- Deploy.
+
+AI API:
+- No API key is included.
+- Add OPENAI_API_KEY only as a Vercel server-side environment variable after an API backend is implemented.
+- Never expose the key in index.html or browser JavaScript.
