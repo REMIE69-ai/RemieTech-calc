@@ -1,15 +1,15 @@
 // Vercel serverless endpoint for REMIETECH AI Calculator.
-// Set OPENAI_API_KEY in Vercel Project Settings > Environment Variables.
+// Set GEMINI_API_KEY in Vercel Project Settings > Environment Variables.
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed. Use POST." });
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return res.status(500).json({
-      error: "OPENAI_API_KEY is missing. Add it in Vercel Environment Variables and redeploy."
+      error: "GEMINI_API_KEY is missing. Add your Google Gemini API key in Vercel Environment Variables, then redeploy."
     });
   }
 
@@ -20,54 +20,68 @@ module.exports = async function handler(req, res) {
     if (!prompt && !image) {
       return res.status(400).json({ error: "Please enter a question or capture a photo." });
     }
-    if (image && (typeof image !== "string" || !/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(image))) {
-      return res.status(400).json({ error: "The uploaded image format is not supported. Use JPEG, PNG or WebP." });
-    }
-    if (image && image.length > 5_500_000) {
-      return res.status(413).json({ error: "Image is too large. Please capture a smaller or closer photo." });
-    }
 
-    const userContent = [];
-    userContent.push({
-      type: "text",
-      text: prompt || "Read the question in this image carefully, then solve it. Show the key working and give the final answer clearly."
-    });
+    const parts = [{
+      text: prompt || "Read the question in this image carefully, transcribe it, solve it step by step, and clearly state the final answer. If any part is unclear, say so instead of guessing."
+    }];
+
     if (image) {
-      userContent.push({ type: "image_url", image_url: { url: image, detail: "high" } });
+      if (typeof image !== "string") {
+        return res.status(400).json({ error: "Invalid image data." });
+      }
+      const match = image.match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
+      if (!match) {
+        return res.status(400).json({ error: "Unsupported image. Please use JPEG, PNG or WebP." });
+      }
+      if (image.length > 5_500_000) {
+        return res.status(413).json({ error: "Image is too large. Please capture a smaller or closer photo." });
+      }
+      parts.push({
+        inlineData: {
+          mimeType: match[1].toLowerCase().replace("image/jpg", "image/jpeg"),
+          data: match[2]
+        }
+      });
     }
 
-    const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + apiKey,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        temperature: 0.2,
-        messages: [
-          {
-            role: "system",
-            content: "You are REMIETECH AI, a precise educational mathematics assistant built into a scientific calculator. For photographed questions, first transcribe what is visible. If any part is unclear, say exactly what is unclear instead of guessing. Solve step by step in concise, readable plain text, preserve mathematical notation, and clearly label the final answer. For non-mathematical questions, answer helpfully and accurately."
+    const upstream = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": apiKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{
+              text: "You are REMIETECH AI, a precise educational assistant inside a scientific calculator. For photographed questions, read and transcribe the question accurately before solving. Never invent unreadable symbols; explain what is unclear. Give concise step-by-step working and clearly label the final answer. Use plain text and readable mathematical notation."
+            }]
           },
-          { role: "user", content: userContent }
-        ]
-      })
-    });
+          contents: [{ role: "user", parts }],
+          generationConfig: { temperature: 0.2, maxOutputTokens: 2048 }
+        })
+      }
+    );
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const message = data && data.error && data.error.message
-        ? data.error.message
-        : "The AI provider rejected the request (HTTP " + upstream.status + ").";
-      return res.status(upstream.status === 401 ? 502 : 502).json({ error: message });
+      const message = data?.error?.message || "Gemini rejected the request (HTTP " + upstream.status + ").";
+      return res.status(502).json({ error: message });
     }
 
-    const answer = data.choices && data.choices[0] && data.choices[0].message
-      ? data.choices[0].message.content
-      : "";
+    const answer = (data.candidates?.[0]?.content?.parts || [])
+      .map(part => part.text || "")
+      .join("\n")
+      .trim();
+
     if (!answer) {
-      return res.status(502).json({ error: "The AI provider returned an empty answer. Please try again." });
+      const reason = data.promptFeedback?.blockReason;
+      return res.status(502).json({
+        error: reason
+          ? "Gemini could not process this request: " + reason
+          : "Gemini returned no text. Please try another photo or question."
+      });
     }
 
     return res.status(200).json({ answer });
