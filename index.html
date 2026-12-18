@@ -9,7 +9,7 @@
 .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
 .lcd{position:absolute;z-index:3;left:22.5%;top:21.9%;width:59.0%;height:10.1%;background:linear-gradient(#a4b17e,#9aa875);border:1px solid #586345;border-radius:2px;box-shadow:inset 0 0 10px #33401c44;overflow:hidden;color:#11180c;padding:4px 8px;font-family:"Courier New",monospace}
 .normal{height:100%;display:flex;flex-direction:column;justify-content:space-between}.expr{font-size:clamp(11px,2.4vw,17px);white-space:nowrap;overflow:hidden;min-height:18px}.result{text-align:right;font-size:clamp(18px,3.5vw,27px);line-height:1;min-height:22px}
-.ai{display:none;height:100%;flex-direction:column;justify-content:space-between;font:clamp(9px,1.55vw,13px) Arial,sans-serif;color:#2e3824;min-height:0}.aihead{flex:0 0 28%;display:flex;align-items:center;justify-content:center;font-size:1.35em;color:#35412b;border-bottom:1px solid #7d8961}.aiwork{flex:1;min-height:0;overflow:hidden;padding:3px 2px;font:clamp(8px,1.25vw,11px) Arial,sans-serif;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere}.ainav{display:flex;justify-content:space-around;border-top:1px solid #7d8961;padding:3px 0 0}.ainav span{padding:3px 5px;border-radius:10px;opacity:.72}.ainav .sel{background:#29371e;color:#f7f8e9;opacity:1;font-weight:700}.ai.full-view .ainav{display:none}.ai.full-view .aihead{cursor:pointer;flex-basis:22%;border-bottom:0;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}.ai.full-view .aiwork{flex:1;padding:5px 4px}.keygrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:3px}.keygrid span{border:1px solid #75835b;border-radius:3px;text-align:center;padding:2px 0;font-size:9px}.keygrid .focus{background:#29371e;color:#fff;font-weight:bold}.camveil{display:none;position:fixed;inset:0;z-index:99;background:#050709ed;align-items:center;justify-content:center;padding:16px}.camcard{width:min(520px,100%);background:#171c22;border:1px solid #45505b;border-radius:16px;padding:14px}.camcard video{width:100%;max-height:65vh;background:#000;border-radius:10px}.camactions{display:flex;gap:10px;margin-top:12px}.camactions button{flex:1;padding:12px;border:0;border-radius:9px;font-weight:700}
+.ai{display:none;height:100%;flex-direction:column;justify-content:space-between;font:clamp(9px,1.55vw,13px) Arial,sans-serif;color:#2e3824;min-height:0}.aihead{flex:0 0 28%;display:flex;align-items:center;justify-content:center;font-size:1.35em;color:#35412b;border-bottom:1px solid #7d8961}.aiwork{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:3px 2px;font:clamp(8px,1.25vw,11px) Arial,sans-serif;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere}.ainav{display:flex;justify-content:space-around;border-top:1px solid #7d8961;padding:3px 0 0}.ainav span{padding:3px 5px;border-radius:10px;opacity:.72}.ainav .sel{background:#29371e;color:#f7f8e9;opacity:1;font-weight:700}.ai.full-view .ainav{display:none}.ai.full-view .aihead{cursor:pointer;flex-basis:22%;border-bottom:0;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}.ai.full-view .aiwork{flex:1;padding:5px 4px}.keygrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:3px}.keygrid span{border:1px solid #75835b;border-radius:3px;text-align:center;padding:2px 0;font-size:9px}.keygrid .focus{background:#29371e;color:#fff;font-weight:bold}.camveil{display:none;position:fixed;inset:0;z-index:99;background:#050709ed;align-items:center;justify-content:center;padding:16px}.camcard{width:min(520px,100%);background:#171c22;border:1px solid #45505b;border-radius:16px;padding:14px}.camcard video{width:100%;max-height:65vh;background:#000;border-radius:10px}.camactions{display:flex;gap:10px;margin-top:12px}.camactions button{flex:1;padding:12px;border:0;border-radius:9px;font-weight:700}
 .hot{position:absolute;z-index:5;border:0;background:transparent;border-radius:9px;cursor:pointer;padding:0;touch-action:manipulation;outline:none}.hot:active{background:#ffffff30;box-shadow:inset 0 0 8px #0007;transform:scale(.94)}.hot:focus-visible{outline:2px solid #54d2cc}
 .copy{line-height:1.7;color:#c1c8d0;max-width:420px}.copy h1{font-size:clamp(28px,4vw,42px);line-height:1.12;color:#fff}.copy h1 em{font-style:normal;color:#54d2cc}.copy p{color:#b9c1ca}.panel{background:#171c22;border:1px solid #343d47;border-radius:13px;padding:14px;font-size:13px}.hint{font-size:12px;color:#8f9aa7}#picker{display:none}
 @media(max-width:720px){.wrap{padding:12px}.layout{grid-template-columns:minmax(280px,390px);gap:22px}.device{width:min(100%,390px)}.copy{max-width:390px;margin:auto}header{max-width:390px}}
@@ -79,7 +79,7 @@
 <script>
 const $=id=>document.getElementById(id);
 // Set this to your authenticated backend endpoint when connecting a real AI model.
-const AI_API_ENDPOINT = "";
+const AI_API_ENDPOINT = "/api/ask";
 let expr="",last=0,mem=0,aiMode=false,nav=1,shiftOn=false,alphaOn=false;
 let aiView="home",question="",answer="",photoData=null,keyIndex=0,camStream=null,lastEquals=0;
 const keyChars=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',...'0123456789',...' .,?!+-*/=()'];
@@ -90,7 +90,7 @@ function draw(){
   $("ai").classList.toggle("full-view",aiMode&&aiView!=="home");if(aiMode)renderAI();
 }
 function renderAI(){
-  const work=$("aiwork"),head=$("aihead");
+  const work=$("aiwork"),head=$("aihead"),savedScroll=work.scrollTop;
   head.textContent=aiView==="answer"?"REMIETECH AI":aiView==="camera"?"Photo question":"ChatGPT";
   if(aiView==="home")work.textContent="Use REPLAY to choose Chats, Write or Photo. Press = to open the selected option.";
   if(aiView==="write"){
@@ -101,6 +101,7 @@ function renderAI(){
   if(aiView==="camera")work.textContent=photoData?"Photo captured ✓\nPress = to ask REMIETECH AI to read this image.\nPress AC to retake.":"Opening camera…";
   if(aiView==="answer")work.textContent=answer||"No answer yet.";
   if(aiView==="chats")work.textContent="Chats\nYour questions will appear here in the connected AI version.";
+  work.scrollTop=savedScroll;
 }
 function tokenize(s){const t=s.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+\-]?\d+)?|Ans|pi|[A-Za-z]+|[()+\-*/^!,]/g)||[];if(t.join("")!==s.replace(/\s/g,""))throw Error("Syntax");return t;}
 function factorial(v){if(v<0||v>170||!Number.isInteger(v))throw Error("Math");let z=1;for(let n=2;n<=v;n++)z*=n;return z;}
@@ -118,7 +119,7 @@ async function sendAI(){
   const prompt=aiView==="camera"?"Please read and solve the question in this image.":question.trim();
   if(!prompt&&!photoData){answer="Please enter a question or capture a photo first.";aiView="answer";draw();return;}
   answer="Thinking…";aiView="answer";draw();
-  if(AI_API_ENDPOINT){try{const r=await fetch(AI_API_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:prompt,image:photoData})});if(!r.ok)throw Error("AI service returned "+r.status);const data=await r.json();answer=data.answer||data.output||"The AI service returned no answer.";}catch(e){answer="Could not reach AI service: "+e.message;}}
+  if(AI_API_ENDPOINT){try{const r=await fetch(AI_API_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:prompt,image:photoData})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||("AI service returned "+r.status));answer=data.answer||data.output||"The AI service returned no answer.";}catch(e){answer="Could not get an AI response: "+e.message;}}
   else{answer="Demo mode: your "+(photoData?"photo":"question")+" is ready for AI processing. Connect an AI API endpoint to receive real answers.\n\n"+(prompt?"Question: "+prompt:"Image captured successfully.");}
   draw();
 }
@@ -139,7 +140,7 @@ function aiPress(k){
     draw();return;
   }
   if(aiView==="camera"){if(k==="="&&photoData)sendAI();return;}
-  if(aiView==="answer"){if(k==="LEFT"||k==="RIGHT"||k==="UP"||k==="DOWN"){answer=answer;return;}if(k==="="){aiView="write";draw();}return;}
+  if(aiView==="answer"){const work=$("aiwork");if(k==="UP")work.scrollBy({top:-70,behavior:"smooth"});else if(k==="DOWN")work.scrollBy({top:70,behavior:"smooth"});else if(k==="LEFT")work.scrollBy({top:-Math.max(100,work.clientHeight*.8),behavior:"smooth"});else if(k==="RIGHT")work.scrollBy({top:Math.max(100,work.clientHeight*.8),behavior:"smooth"});else if(k==="="){aiView="write";draw();}return;}
 }
 function press(k){
   if(aiMode){aiPress(k);return;}
